@@ -108,24 +108,19 @@ function renderProviders(providers) {
     // 始终显示统计卡片
     if (statsGrid) statsGrid.style.display = 'grid';
     
-    // 定义所有支持的提供商显示顺序
+    // 定义所有支持的提供商显示顺序（只显示 claude-kiro-oauth）
     const providerDisplayOrder = [
-        'gemini-cli-oauth',
-        'gemini-antigravity',
-        'openai-custom',
-        'claude-custom',
-        'claude-kiro-oauth',
-        'openai-qwen-oauth',
-        'openaiResponses-custom'
+        'claude-kiro-oauth'
     ];
     
     // 获取所有提供商类型并按指定顺序排序
-    // 优先显示预定义的所有提供商类型，即使某些提供商没有数据也要显示
+    // 只显示预定义的提供商类型，不显示其他类型
     let allProviderTypes;
     if (hasProviders) {
-        // 合并预定义类型和实际存在的类型，确保显示所有预定义提供商
-        const actualProviderTypes = Object.keys(providers);
-        allProviderTypes = [...new Set([...providerDisplayOrder, ...actualProviderTypes])];
+        // 只显示预定义的提供商类型，过滤掉其他类型
+        allProviderTypes = providerDisplayOrder.filter(type =>
+            providers[type] !== undefined || providerDisplayOrder.includes(type)
+        );
     } else {
         allProviderTypes = providerDisplayOrder;
     }
@@ -325,7 +320,7 @@ async function openProviderManager(providerType) {
  */
 function generateAuthButton(providerType) {
     // 只为支持OAuth的提供商显示授权按钮
-    const oauthProviders = ['gemini-cli-oauth', 'gemini-antigravity', 'openai-qwen-oauth', 'claude-kiro-oauth'];
+    const oauthProviders = ['claude-kiro-oauth'];
     
     if (!oauthProviders.includes(providerType)) {
         return '';

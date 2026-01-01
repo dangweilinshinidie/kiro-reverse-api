@@ -4,18 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="theme-color" content="#059669">
-    <meta name="description" content="AIClient2API Management Console - Unified management of AI service providers" data-i18n="header.description">
-    <title data-i18n="header.title">AIClient2API - 管理控制台</title>
+    <meta name="description" content="Management Console - Unified management of AI service providers" data-i18n="header.description">
+    <title data-i18n="header.title">管理控制台</title>
     <link rel="stylesheet" href="app/styles.css">
     <link rel="stylesheet" href="app/mobile.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+    <!-- 黑金点阵背景 -->
+    <canvas id="dot-shader-bg"></canvas>
+    <!-- 粒子背景 -->
+    <div id="particles-container"></div>
+    <!-- 右上角固定二维码区域 -->
+    <div class="floating-qr-codes">
+        <div class="floating-qr-item">
+            <img src="donate.png" alt="打赏二维码" class="floating-qr-img" onclick="showQRZoom(this)">
+            <span class="floating-qr-label">打赏</span>
+            <span class="floating-qr-desc">公益制作不易，感谢打赏</span>
+        </div>
+        <div class="floating-qr-item">
+            <img src="contact.png" alt="联系二维码" class="floating-qr-img" onclick="showQRZoom(this)">
+            <span class="floating-qr-label">联系</span>
+            <span class="floating-qr-desc">有问题请添加</span>
+        </div>
+        <div class="floating-qr-item">
+            <img src="group.jpg" alt="群聊二维码" class="floating-qr-img" onclick="showQRZoom(this)">
+            <span class="floating-qr-label">群聊</span>
+            <span class="floating-qr-desc">交流群定期送api</span>
+        </div>
+    </div>
+
     <div class="container">
         <!-- Header -->
         <header class="header">
             <div class="header-content">
-                <h1><i class="fas fa-robot"></i> <span class="header-title" data-i18n="header.title">AIClient2API 管理控制台</span></h1>
+                <h1><i class="fas fa-robot"></i> <span class="header-title" data-i18n="header.title">管理控制台</span></h1>
                 <div class="header-controls">
                     <span class="status-badge" id="serverStatus">
                         <i class="fas fa-circle"></i> <span class="status-text" data-i18n="header.status.connecting">连接中...</span>
@@ -61,6 +84,7 @@
             <main class="content" role="main">
                 <!-- Dashboard Section -->
                 <section id="dashboard" class="section active" aria-labelledby="dashboard-title">
+
                     <h2 id="dashboard-title" data-i18n="dashboard.title">系统概览</h2>
                     <div class="dashboard-top-row">
                         <div class="stats-grid">
@@ -75,25 +99,6 @@
                             </div>
                         </div>
                         
-                        <!-- Contact and Sponsor Section -->
-                        <div class="contact-section dashboard-contact">
-                            <div class="contact-grid">
-                                <div class="contact-card">
-                                    <h3><i id="wechat-icon" class="fab fa-weixin"></i> <span id="wechat-title" data-i18n="dashboard.contact.wechat">扫码进群，注明来意</span></h3>
-                                    <div class="qr-container">
-                                        <img src="static/wechat.png" id="wechat-img" alt="微信二维码" class="qr-code clickable-qr">
-                                    </div>
-                                    <p class="qr-description" id="wechat-desc" data-i18n="dashboard.contact.wechatDesc">添加微信获取更多技术支持和交流</p>
-                                </div>
-                                <div class="contact-card" id="sponsor-card">
-                                    <h3><i class="fas fa-heart"></i> <span id="sponsor-title" data-i18n="dashboard.contact.sponsor">扫码赞助</span></h3>
-                                    <div class="qr-container">
-                                        <img src="static/sponsor.png" id="sponsor-img" alt="赞助二维码" class="qr-code clickable-qr">
-                                    </div>
-                                    <p class="qr-description" id="sponsor-desc" data-i18n="dashboard.contact.sponsorDesc">您的赞助是项目持续发展的动力</p>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- System Information Panel -->
@@ -133,165 +138,6 @@
                         <p class="routing-description" data-i18n="dashboard.routing.description">通过不同路径路由访问不同的AI模型提供商，支持灵活的模型切换</p>
                         
                         <div class="routing-examples-grid">
-                            <div class="routing-example-card" data-provider="gemini-cli-oauth-card">
-                                <div class="routing-card-header">
-                                    <i class="fas fa-gem"></i>
-                                    <h4 data-i18n="dashboard.routing.nodeName.gemini">Gemini CLI OAuth</h4>
-                                    <span class="provider-badge oauth" data-i18n="dashboard.routing.oauth">突破限制</span>
-                                </div>
-                                <div class="routing-card-content">
-                                    <!-- 协议标签切换 -->
-                                    <div class="protocol-tabs">
-                                        <button class="protocol-tab" data-protocol="openai" data-i18n="dashboard.routing.openai">OpenAI协议</button>
-                                        <button class="protocol-tab active" data-protocol="claude" data-i18n="dashboard.routing.claude">Claude协议</button>
-                                    </div>
-                                    
-                                    <!-- OpenAI协议示例 -->
-                                    <div class="protocol-content" data-protocol="openai">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/gemini-cli-oauth/v1/chat/completions</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleOpenAI">使用示例 (OpenAI格式):</label>
-                                            <pre><code>curl http://localhost:3000/gemini-cli-oauth/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -d '{
-    "model": "gemini-2.0-flash-exp",
-    "messages": [{"role": "user", "content": "Hello!"}],
-    "max_tokens": 1000
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Claude协议示例 -->
-                                    <div class="protocol-content active" data-protocol="claude">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/gemini-cli-oauth/v1/messages</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleClaude">使用示例 (Claude格式):</label>
-                                            <pre><code>curl http://localhost:3000/gemini-cli-oauth/v1/messages \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: YOUR_API_KEY" \
-  -d '{
-    "model": "gemini-2.0-flash-exp",
-    "max_tokens": 1000,
-    "messages": [{"role": "user", "content": "Hello!"}]
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="routing-example-card" data-provider="gemini-antigravity-card">
-                                <div class="routing-card-header">
-                                    <i class="fas fa-rocket"></i>
-                                    <h4 data-i18n="dashboard.routing.nodeName.antigravity">Gemini Antigravity</h4>
-                                    <span class="provider-badge oauth" data-i18n="dashboard.routing.experimental">突破限制/实验性</span>
-                                </div>
-                                <div class="routing-card-content">
-                                    <!-- 协议标签切换 -->
-                                    <div class="protocol-tabs">
-                                        <button class="protocol-tab" data-protocol="openai" data-i18n="dashboard.routing.openai">OpenAI协议</button>
-                                        <button class="protocol-tab active" data-protocol="claude" data-i18n="dashboard.routing.claude">Claude协议</button>
-                                    </div>
-                                    
-                                    <!-- OpenAI协议示例 -->
-                                    <div class="protocol-content" data-protocol="openai">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/gemini-antigravity/v1/chat/completions</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleOpenAI">使用示例 (OpenAI格式):</label>
-                                            <pre><code>curl http://localhost:3000/gemini-antigravity/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -d '{
-    "model": "gemini-3-pro-preview",
-    "messages": [{"role": "user", "content": "Hello!"}],
-    "max_tokens": 1000
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Claude协议示例 -->
-                                    <div class="protocol-content active" data-protocol="claude">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/gemini-antigravity/v1/messages</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleClaude">使用示例 (Claude格式):</label>
-                                            <pre><code>curl http://localhost:3000/gemini-antigravity/v1/messages \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: YOUR_API_KEY" \
-  -d '{
-    "model": "gemini-3-pro-preview",
-    "max_tokens": 1000,
-    "messages": [{"role": "user", "content": "Hello!"}]
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="routing-example-card" data-provider="claude-custom-card">
-                                <div class="routing-card-header">
-                                    <i class="fas fa-brain"></i>
-                                    <h4 data-i18n="dashboard.routing.nodeName.claude">Claude Custom</h4>
-                                    <span class="provider-badge official" data-i18n="dashboard.routing.official">官方API/三方</span>
-                                </div>
-                                <div class="routing-card-content">
-                                    <!-- 协议标签切换 -->
-                                    <div class="protocol-tabs">
-                                        <button class="protocol-tab" data-protocol="openai" data-i18n="dashboard.routing.openai">OpenAI协议</button>
-                                        <button class="protocol-tab active" data-protocol="claude" data-i18n="dashboard.routing.claude">Claude协议</button>
-                                    </div>
-                                    
-                                    <!-- OpenAI协议示例 -->
-                                    <div class="protocol-content" data-protocol="openai">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/claude-custom/v1/chat/completions</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleOpenAI">使用示例 (OpenAI格式):</label>
-                                            <pre><code>curl http://localhost:3000/claude-custom/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -d '{
-    "model": "claude-3-sonnet-20240229",
-    "messages": [{"role": "user", "content": "Hello!"}],
-    "max_tokens": 1000
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Claude协议示例 -->
-                                    <div class="protocol-content active" data-protocol="claude">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/claude-custom/v1/messages</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleClaude">使用示例 (Claude格式):</label>
-                                            <pre><code>curl http://localhost:3000/claude-custom/v1/messages \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: YOUR_API_KEY" \
-  -d '{
-    "model": "claude-3-sonnet-20240229",
-    "max_tokens": 1000,
-    "messages": [{"role": "user", "content": "Hello!"}]
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
                             <div class="routing-example-card" data-provider="claude-kiro-oauth-card">
                                 <div class="routing-card-header">
                                     <i class="fas fa-robot"></i>
@@ -345,112 +191,6 @@
                                 </div>
                             </div>
 
-                            <div class="routing-example-card" data-provider="openai-custom-card">
-                                <div class="routing-card-header">
-                                    <i class="fas fa-comments"></i>
-                                    <h4 data-i18n="dashboard.routing.nodeName.openai">OpenAI Custom</h4>
-                                    <span class="provider-badge official" data-i18n="dashboard.routing.official">官方API/三方</span>
-                                </div>
-                                <div class="routing-card-content">
-                                    <!-- 协议标签切换 -->
-                                    <div class="protocol-tabs">
-                                        <button class="protocol-tab" data-protocol="openai" data-i18n="dashboard.routing.openai">OpenAI协议</button>
-                                        <button class="protocol-tab active" data-protocol="claude" data-i18n="dashboard.routing.claude">Claude协议</button>
-                                    </div>
-                                    
-                                    <!-- OpenAI协议示例 -->
-                                    <div class="protocol-content" data-protocol="openai">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/openai-custom/v1/chat/completions</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleOpenAI">使用示例 (OpenAI格式):</label>
-                                            <pre><code>curl http://localhost:3000/openai-custom/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -d '{
-    "model": "gpt-4",
-    "messages": [{"role": "user", "content": "Hello!"}],
-    "max_tokens": 1000
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Claude协议示例 -->
-                                    <div class="protocol-content active" data-protocol="claude">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/openai-custom/v1/messages</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleClaude">使用示例 (Claude格式):</label>
-                                            <pre><code>curl http://localhost:3000/openai-custom/v1/messages \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: YOUR_API_KEY" \
-  -d '{
-    "model": "gpt-4",
-    "max_tokens": 1000,
-    "messages": [{"role": "user", "content": "Hello!"}]
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                                                        <div class="routing-example-card" data-provider="openai-qwen-oauth-card">
-                                <div class="routing-card-header">
-                                    <i class="fas fa-code"></i>
-                                    <h4 data-i18n="dashboard.routing.nodeName.qwen">Qwen OAuth</h4>
-                                    <span class="provider-badge oauth" data-i18n="dashboard.routing.oauth">突破限制</span>
-                                </div>
-                                <div class="routing-card-content">
-                                    <!-- 协议标签切换 -->
-                                    <div class="protocol-tabs">
-                                        <button class="protocol-tab" data-protocol="openai" data-i18n="dashboard.routing.openai">OpenAI协议</button>
-                                        <button class="protocol-tab active" data-protocol="claude" data-i18n="dashboard.routing.claude">Claude协议</button>
-                                    </div>
-                                    
-                                    <!-- OpenAI协议示例 -->
-                                    <div class="protocol-content" data-protocol="openai">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/openai-qwen-oauth/v1/chat/completions</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleOpenAI">使用示例 (OpenAI格式):</label>
-                                            <pre><code>curl http://localhost:3000/openai-qwen-oauth/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -d '{
-    "model": "qwen-turbo",
-    "messages": [{"role": "user", "content": "Hello!"}],
-    "max_tokens": 1000
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Claude协议示例 -->
-                                    <div class="protocol-content active" data-protocol="claude">
-                                        <div class="endpoint-info">
-                                            <label data-i18n="dashboard.routing.endpoint">端点路径:</label>
-                                            <code class="endpoint-path">/openai-qwen-oauth/v1/messages</code>
-                                        </div>
-                                        <div class="usage-example">
-                                            <label data-i18n="dashboard.routing.exampleClaude">使用示例 (Claude格式):</label>
-                                            <pre><code>curl http://localhost:3000/openai-qwen-oauth/v1/messages \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: YOUR_API_KEY" \
-  -d '{
-    "model": "qwen-turbo",
-    "max_tokens": 1000,
-    "messages": [{"role": "user", "content": "Hello!"}]
-  }'</code></pre>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
                         </div>
 
                         <div class="routing-tips">
@@ -492,13 +232,7 @@
                             <div class="form-group">
                                 <label for="modelProvider" data-i18n="config.modelProvider">模型提供商</label>
                                 <select id="modelProvider" class="form-control">
-                                    <option value="gemini-cli-oauth">Gemini CLI OAuth</option>
-                                    <option value="gemini-antigravity">Gemini Antigravity</option>
-                                    <option value="openai-custom">OpenAI Custom</option>
-                                    <option value="claude-custom">Claude Custom</option>
                                     <option value="claude-kiro-oauth">Claude Kiro OAuth</option>
-                                    <option value="openai-qwen-oauth">Qwen OAuth</option>
-                                    <option value="openaiResponses-custom">OpenAI Responses</option>
                                 </select>
                             </div>
                             
@@ -963,6 +697,29 @@
     <!-- Toast Notifications -->
     <div id="toastContainer" class="toast-container"></div>
 
+    <!-- 二维码放大弹窗 -->
+    <div id="qrZoomOverlay" class="qr-zoom-overlay" onclick="hideQRZoom()">
+        <img id="qrZoomImg" src="" alt="二维码放大">
+    </div>
+
+    <!-- 二维码放大功能 -->
+    <script>
+        function showQRZoom(imgElement) {
+            const overlay = document.getElementById('qrZoomOverlay');
+            const zoomImg = document.getElementById('qrZoomImg');
+            zoomImg.src = imgElement.src;
+            zoomImg.alt = imgElement.alt;
+            overlay.style.display = 'flex';
+            setTimeout(() => overlay.classList.add('show'), 10);
+        }
+
+        function hideQRZoom() {
+            const overlay = document.getElementById('qrZoomOverlay');
+            overlay.classList.remove('show');
+            setTimeout(() => overlay.style.display = 'none', 300);
+        }
+    </script>
+
     <!-- Scripts -->
     <script type="module" src="app/i18n.js"></script>
     <script type="module" src="app/language-switcher.js"></script>
@@ -1039,6 +796,268 @@
         window.logout = logout;
     </script>
     <script type="module" src="app/app.js"></script>
+
+    <!-- 粒子背景效果 -->
+    <script>
+        (function() {
+            const container = document.getElementById('particles-container');
+            if (!container) return;
+
+            const styles = ['style-1', 'style-2', 'style-3'];
+
+            function createParticle() {
+                const particle = document.createElement('div');
+                const style = styles[Math.floor(Math.random() * styles.length)];
+                particle.className = 'particle ' + style;
+
+                // 随机水平位置，覆盖整个屏幕宽度
+                particle.style.left = Math.random() * 100 + '%';
+
+                // 随机大小 (12-30px)
+                const size = 12 + Math.random() * 18;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+
+                // 随机动画时间 (6-12秒)
+                const duration = 6 + Math.random() * 6;
+                particle.style.animationDuration = duration + 's';
+
+                container.appendChild(particle);
+
+                // 动画结束后移除粒子
+                setTimeout(() => {
+                    particle.remove();
+                }, duration * 1000);
+            }
+
+            // 初始创建一批粒子，分布在不同高度
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => createParticle(), Math.random() * 3000);
+            }
+
+            // 持续生成新粒子，每200ms一个
+            setInterval(createParticle, 200);
+        })();
+    </script>
+
+    <!-- 黑金点阵动态背景 -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('dot-shader-bg');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let time = 0;
+            let mouseX = 0, mouseY = 0;
+            let mouseTrail = [];
+            const trailLength = 20;
+
+            // 配置
+            const config = {
+                gridSize: 35,
+                dotBaseSize: 2,
+                dotMaxSize: 6,
+                dotColor: { r: 251, g: 191, b: 36 },      // 金色
+                dotColor2: { r: 251, g: 146, b: 60 },     // 橙色
+                dotColor3: { r: 16, g: 185, b: 129 },     // 绿色
+                bgColor: { r: 10, g: 10, b: 10 },
+                baseOpacity: 0.35,
+                mouseInfluenceRadius: 200,
+                animationSpeed: 0.025
+            };
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            function easeInOutCirc(x) {
+                return x < 0.5
+                    ? (1 - Math.sqrt(1 - Math.pow(2 * x, 2))) / 2
+                    : (Math.sqrt(1 - Math.pow(-2 * x + 2, 2)) + 1) / 2;
+            }
+
+            function getMouseInfluence(x, y) {
+                let influence = 0;
+                for (let i = 0; i < mouseTrail.length; i++) {
+                    const trail = mouseTrail[i];
+                    const dx = x - trail.x;
+                    const dy = y - trail.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const age = (trailLength - i) / trailLength;
+                    if (dist < config.mouseInfluenceRadius) {
+                        const factor = 1 - dist / config.mouseInfluenceRadius;
+                        influence = Math.max(influence, easeInOutCirc(factor) * age);
+                    }
+                }
+                return influence;
+            }
+
+            function draw() {
+                time += config.animationSpeed;
+
+                // 清空画布
+                ctx.fillStyle = `rgb(${config.bgColor.r}, ${config.bgColor.g}, ${config.bgColor.b})`;
+                ctx.fillRect(0, 0, width, height);
+
+                // 绘制光晕效果
+                drawGlows();
+
+                // 绘制点阵
+                const cols = Math.ceil(width / config.gridSize) + 1;
+                const rows = Math.ceil(height / config.gridSize) + 1;
+
+                for (let i = 0; i < cols; i++) {
+                    for (let j = 0; j < rows; j++) {
+                        const x = i * config.gridSize;
+                        const y = j * config.gridSize;
+
+                        // 计算到右下角的距离（用于渐变效果）
+                        const centerX = width * 0.7;
+                        const centerY = height * 1.1;
+                        const distToCenter = Math.sqrt(
+                            Math.pow(x - centerX, 2) +
+                            Math.pow(y - centerY, 2)
+                        );
+                        const maxDist = Math.sqrt(width * width + height * height);
+                        const normalizedDist = distToCenter / maxDist;
+
+                        // 基础遮罩
+                        const screenMask = 1 - (y / height);
+                        const circleMask = Math.min(Math.pow(normalizedDist, 2) * 1.5, 1);
+                        const combinedMask = screenMask * circleMask;
+
+                        // 动画效果 - 更大的变化幅度
+                        const animatedMask = Math.sin(time * 2.5 + normalizedDist * 12) * 0.5;
+
+                        // 鼠标影响
+                        const mouseInfluence = getMouseInfluence(x, y);
+
+                        // 计算点大小 - 更大的变化
+                        const sizeInfluence = Math.max(mouseInfluence * 1.2, animatedMask * 0.6);
+                        const dotSize = config.dotBaseSize +
+                            (config.dotMaxSize - config.dotBaseSize) * normalizedDist * (1 + sizeInfluence);
+
+                        // 计算透明度 - 更大的变化
+                        const opacityInfluence = Math.max(mouseInfluence * 4, animatedMask * 1.2);
+                        const opacity = config.baseOpacity * combinedMask * (1 + opacityInfluence);
+
+                        if (opacity > 0.01) {
+                            // 根据位置混合颜色
+                            const colorMix = (Math.sin(time + i * 0.1 + j * 0.1) + 1) / 2;
+                            const colorMix2 = (Math.cos(time * 0.5 + i * 0.05) + 1) / 2;
+
+                            let r, g, b;
+                            if (mouseInfluence > 0.1) {
+                                // 鼠标附近使用更亮的金色
+                                r = config.dotColor.r;
+                                g = config.dotColor.g;
+                                b = config.dotColor.b;
+                            } else {
+                                // 混合三种颜色
+                                r = config.dotColor.r * colorMix + config.dotColor2.r * (1 - colorMix) * colorMix2 + config.dotColor3.r * (1 - colorMix2) * 0.3;
+                                g = config.dotColor.g * colorMix + config.dotColor2.g * (1 - colorMix) * colorMix2 + config.dotColor3.g * (1 - colorMix2) * 0.3;
+                                b = config.dotColor.b * colorMix + config.dotColor2.b * (1 - colorMix) * colorMix2 + config.dotColor3.b * (1 - colorMix2) * 0.3;
+                            }
+
+                            ctx.beginPath();
+                            ctx.arc(x, y, dotSize, 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${opacity})`;
+                            ctx.fill();
+
+                            // 鼠标附近添加发光效果 - 更强的发光
+                            if (mouseInfluence > 0.1) {
+                                // 外层大光晕
+                                ctx.beginPath();
+                                ctx.arc(x, y, dotSize * 3, 0, Math.PI * 2);
+                                ctx.fillStyle = `rgba(${config.dotColor.r}, ${config.dotColor.g}, ${config.dotColor.b}, ${opacity * mouseInfluence * 0.4})`;
+                                ctx.fill();
+
+                                // 中层光晕
+                                ctx.beginPath();
+                                ctx.arc(x, y, dotSize * 2, 0, Math.PI * 2);
+                                ctx.fillStyle = `rgba(${config.dotColor.r}, ${config.dotColor.g}, ${config.dotColor.b}, ${opacity * mouseInfluence * 0.6})`;
+                                ctx.fill();
+                            }
+                        }
+                    }
+                }
+
+                requestAnimationFrame(draw);
+            }
+
+            function drawGlows() {
+                // 左上角金色光晕
+                const glow1 = ctx.createRadialGradient(
+                    width * 0.15, height * 0.15, 0,
+                    width * 0.15, height * 0.15, width * 0.4
+                );
+                glow1.addColorStop(0, 'rgba(251, 191, 36, 0.12)');
+                glow1.addColorStop(1, 'transparent');
+                ctx.fillStyle = glow1;
+                ctx.fillRect(0, 0, width, height);
+
+                // 右上角橙色光晕
+                const glow2 = ctx.createRadialGradient(
+                    width * 0.85, height * 0.2, 0,
+                    width * 0.85, height * 0.2, width * 0.45
+                );
+                glow2.addColorStop(0, 'rgba(251, 146, 60, 0.1)');
+                glow2.addColorStop(1, 'transparent');
+                ctx.fillStyle = glow2;
+                ctx.fillRect(0, 0, width, height);
+
+                // 底部绿色光晕
+                const glow3 = ctx.createRadialGradient(
+                    width * 0.5, height * 0.8, 0,
+                    width * 0.5, height * 0.8, width * 0.5
+                );
+                glow3.addColorStop(0, 'rgba(16, 185, 129, 0.08)');
+                glow3.addColorStop(1, 'transparent');
+                ctx.fillStyle = glow3;
+                ctx.fillRect(0, 0, width, height);
+
+                // 右上角反光
+                const glow4 = ctx.createRadialGradient(
+                    width * 0.9, height * 0.1, 0,
+                    width * 0.9, height * 0.1, width * 0.3
+                );
+                glow4.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
+                glow4.addColorStop(1, 'transparent');
+                ctx.fillStyle = glow4;
+                ctx.fillRect(0, 0, width, height);
+            }
+
+            // 鼠标移动事件
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+
+                mouseTrail.unshift({ x: mouseX, y: mouseY });
+                if (mouseTrail.length > trailLength) {
+                    mouseTrail.pop();
+                }
+            });
+
+            // 触摸事件支持
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    mouseX = e.touches[0].clientX;
+                    mouseY = e.touches[0].clientY;
+
+                    mouseTrail.unshift({ x: mouseX, y: mouseY });
+                    if (mouseTrail.length > trailLength) {
+                        mouseTrail.pop();
+                    }
+                }
+            });
+
+            window.addEventListener('resize', resize);
+            resize();
+            draw();
+        })();
+    </script>
 </body>
 </html>
 

@@ -1,380 +1,177 @@
-<div align="center">
+# Kiro逆向API
 
-<img src="src/img/logo-min.webp" alt="logo"  style="width: 128px; height: 128px;margin-bottom: 3px;">
+一个统一的AI模型提供商管理控制台，支持多种AI服务的接入和管理。
 
-# AIClient-2-API 🚀
+## 功能特性
 
-**A powerful proxy that can unify the requests of various client-only large model APIs (Gemini CLI, Antigravity, Qwen Code, Kiro ...), simulate requests, and encapsulate them into a local OpenAI-compatible interface.**
+- 🚀 **多提供商支持**: 支持Claude、Gemini、OpenAI、Qwen等多种AI模型提供商
+- 🔄 **协议转换**: 支持OpenAI协议调用Claude模型，或Claude协议调用OpenAI模型
+- 🎯 **路径路由**: 通过不同URL路径访问不同的AI模型提供商
+- 🔐 **OAuth认证**: 支持多种OAuth认证方式，突破使用限制
+- 📊 **实时监控**: 提供商健康状态监控和用量统计
+- 🌐 **Web管理界面**: 直观的Web控制台，支持中英文切换
+- ⚡ **负载均衡**: 智能的提供商池管理和故障转移
 
-</div>
+## 支持的提供商
 
-<div align="center">
+- **Claude Kiro OAuth**: 通过OAuth认证使用Claude服务
+- **Gemini CLI OAuth**: Google Gemini官方OAuth认证
+- **Gemini Antigravity**: Gemini实验性接口
+- **OpenAI Custom**: 自定义OpenAI API
+- **Qwen OAuth**: 通义千问OAuth认证
 
-<a href="https://deepwiki.com/justlovemaki/AIClient-2-API"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"  style="width: 134px; height: 23px;margin-bottom: 3px;"></a>
+## 快速开始
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Node.js](https://img.shields.io/badge/Node.js-≥20.0.0-green.svg)](https://nodejs.org/)
-[![Docker](https://img.shields.io/badge/docker-≥20.0.0-blue.svg)](https://hub.docker.com/r/justlikemaki/aiclient-2-api)
-[![GitHub stars](https://img.shields.io/github/stars/justlovemaki/AIClient-2-API.svg?style=flat&label=Star)](https://github.com/justlovemaki/AIClient-2-API/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/justlovemaki/AIClient-2-API.svg)](https://github.com/justlovemaki/AIClient-2-API/issues)
-
-[中文](./README-ZH.md) | [**👉 English**](./README.md) | [日本語](./README-JA.md) | [**📚 Documentation**](https://aiproxy.justlikemaki.vip/en/)
-
-</div>
-
-`AIClient2API` is an API proxy service that breaks through client limitations, converting free large models originally restricted to client use only (such as Gemini, Antigravity, Qwen Code, Kiro) into standard OpenAI-compatible interfaces that can be called by any application. Built on Node.js, it supports intelligent conversion between OpenAI, Claude, and Gemini protocols, enabling tools like Cherry-Studio, NextChat, and Cline to freely use advanced models such as Claude Opus 4.5, Gemini 3.0 Pro, and Qwen3 Coder Plus at scale. The project adopts a modular architecture based on strategy and adapter patterns, with built-in account pool management, intelligent polling, automatic failover, and health check mechanisms, ensuring 99.9% service availability.
-
-> [!NOTE]
-> **🎉 Important Milestone**
->
-> - Thanks to Ruan Yifeng for the recommendation in [Weekly Issue 359](https://www.ruanyifeng.com/blog/2025/08/weekly-issue-359.html)
->
-> **📅 Version Update Log**
->
-> - **2025.12.25** - Unified configuration management: All configs centralized to `configs/` directory. Docker users need to update mount path to `-v "local_path:/app/configs"`
-> - **2025.12.11** - Automatically built Docker images are now available on Docker Hub: [justlikemaki/aiclient-2-api](https://hub.docker.com/r/justlikemaki/aiclient-2-api)
-> - **2025.11.30** - Added Antigravity protocol support, enabling access to Gemini 3 Pro, Claude Sonnet 4.5, and other models via Google internal interfaces
-> - **2025.11.16** - Added Ollama protocol support, unified interface to access all supported models (Claude, Gemini, Qwen, OpenAI, etc.)
-> - **2025.11.11** - Added Web UI management console, supporting real-time configuration management and health status monitoring
-> - **2025.11.06** - Added support for Gemini 3 Preview, enhanced model compatibility and performance optimization
-> - **2025.10.18** - Kiro open registration, new accounts get 500 credits, full support for Claude Sonnet 4.5
-> - **2025.09.01** - Integrated Qwen Code CLI, added `qwen3-coder-plus` model support
-> - **2025.08.29** - Released account pool management feature, supporting multi-account polling, intelligent failover, and automatic degradation strategies
->   - Configuration: Add `PROVIDER_POOLS_FILE_PATH` parameter in `configs/config.json`
->   - Reference configuration: [provider_pools.json](./configs/provider_pools.json.example)
-> - **History Developed**
->   - Support Gemini CLI, Kiro and other client2API
->   - OpenAI, Claude, Gemini three-protocol mutual conversion, automatic intelligent switching
-
----
-
-## 💡 Core Advantages
-
-### 🎯 Unified Access, One-Stop Management
-*   **Multi-Model Unified Interface**: Through standard OpenAI-compatible protocol, configure once to access mainstream large models including Gemini, Claude, Qwen Code, Kimi K2, MiniMax M2
-*   **Flexible Switching Mechanism**: Path routing, support dynamic model switching via startup parameters or environment variables to meet different scenario requirements
-*   **Zero-Cost Migration**: Fully compatible with OpenAI API specifications, tools like Cherry-Studio, NextChat, Cline can be used without modification
-*   **Multi-Protocol Intelligent Conversion**: Support intelligent conversion between OpenAI, Claude, and Gemini protocols for cross-protocol model invocation
-
-### 🚀 Break Through Limitations, Improve Efficiency
-*   **Bypass Official Restrictions**: Utilize OAuth authorization mechanism to effectively break through rate and quota limits of services like Gemini, Antigravity
-*   **Free Advanced Models**: Use Claude Opus 4.5 for free via Kiro API mode, use Qwen3 Coder Plus via Qwen OAuth mode, reducing usage costs
-*   **Intelligent Account Pool Scheduling**: Support multi-account polling, automatic failover, and configuration degradation, ensuring 99.9% service availability
-
-### 🛡️ Secure and Controllable, Data Transparent
-*   **Full-Chain Log Recording**: Capture all request and response data, supporting auditing and debugging
-*   **Private Dataset Construction**: Quickly build proprietary training datasets based on log data
-*   **System Prompt Management**: Support override and append modes, achieving perfect combination of unified base instructions and personalized extensions
-
-### 🔧 Developer-Friendly, Easy to Extend
-*   **Web UI Management Console**: Real-time configuration management, health status monitoring, API testing and log viewing
-*   **Modular Architecture**: Based on strategy and adapter patterns, adding new model providers requires only 3 steps
-*   **Complete Test Coverage**: Integration and unit test coverage 90%+, ensuring code quality
-*   **Containerized Deployment**: Provides Docker support, one-click deployment, cross-platform operation
-
----
-
-## 📑 Quick Navigation
-
-- [🐳 Docker Deployment](https://hub.docker.com/r/justlikemaki/aiclient-2-api)
-- [🔧 Usage Instructions](#-usage-instructions)
-- [📄 Open Source License](#-open-source-license)
-- [🙏 Acknowledgements](#-acknowledgements)
-- [⚠️ Disclaimer](#-disclaimer)
-
----
-
-## 🔧 Usage Instructions
-
-### 🚀 Quick Start
-
-The most recommended way to use AIClient-2-API is to start it through an automated script and configure it visually directly in the **Web UI console**.
-
-#### 🐳 Docker Quick Start (Recommended)
+### 安装依赖
 
 ```bash
-docker run -d -p 3000:3000 -p 8085:8085 -p 8086:8086 -p 19876-19880:19876-19880 --restart=always -v "your_path:/app/configs" --name aiclient2api justlikemaki/aiclient-2-api
+npm install
 ```
 
-**Parameter Description**:
-- `-d`: Run container in background
-- `-p 3000:3000 ...`: Port mapping. 3000 is for Web UI, others are for OAuth callbacks (Gemini: 8085, Antigravity: 8086, Kiro: 19876-19880)
-- `--restart=always`: Container auto-restart policy
-- `-v "your_path:/app/configs"`: Mount configuration directory (replace "your_path" with actual path, e.g., `/home/user/aiclient-configs`)
-- `--name aiclient2api`: Container name
+### 配置文件
 
-#### 1. Run the startup script
-*   **Linux/macOS**: `chmod +x install-and-run.sh && ./install-and-run.sh`
-*   **Windows**: Double-click `install-and-run.bat`
+复制示例配置文件：
 
-#### 2. Access the console
-After the server starts, open your browser and visit:
-👉 [**http://localhost:3000**](http://localhost:3000)
-
-> **Default Password**: `admin123` (can be changed in the console or by modifying the `pwd` file after login)
-
-#### 3. Visual Configuration (Recommended)
-Go to the **"Configuration"** page, you can:
-*   ✅ Fill in the API Key for each provider or upload OAuth credential files
-*   ✅ Switch default model providers in real-time
-*   ✅ Monitor health status and real-time request logs
-
-#### Script Execution Example
-```
-========================================
-  AI Client 2 API Quick Install Script
-========================================
-
-[Check] Checking if Node.js is installed...
-✅ Node.js is installed, version: v20.10.0
-✅ Found package.json file
-✅ node_modules directory already exists
-✅ Project file check completed
-
-========================================
-  Starting AI Client 2 API Server...
-========================================
-
-🌐 Server will start on http://localhost:3000
-📖 Visit http://localhost:3000 to view management interface
-⏹️  Press Ctrl+C to stop server
+```bash
+cp configs/config.json.example configs/config.json
+cp configs/provider_pools.json.example configs/provider_pools.json
 ```
 
-> **💡 Tip**: The script will automatically install dependencies and start the server. If you encounter any issues, the script provides clear error messages and suggested solutions.
+### 启动服务
 
----
+```bash
+node src/api-server.js
+```
 
-### 📋 Core Features
+服务将在 `http://localhost:3000` 启动。
 
-#### Web UI Management Console
+### 访问管理界面
 
-![Web UI](src/img/en.png)
+打开浏览器访问 `http://localhost:3000` 进入管理控制台。
 
-A functional Web management interface, including:
+## 路径路由示例
 
-**📊 Dashboard**: System overview, interactive routing examples, client configuration guide
+### Claude Kiro OAuth
+```bash
+# OpenAI协议格式
+curl http://localhost:3000/claude-kiro-oauth/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "claude-3-5-sonnet-20241022",
+    "messages": [{"role": "user", "content": "Hello!"}],
+    "max_tokens": 1000
+  }'
 
-**⚙️ Configuration**: Real-time parameter modification, supporting all providers (Gemini, Antigravity, OpenAI, Claude, Kiro, Qwen), including advanced settings and file uploads
+# Claude协议格式
+curl http://localhost:3000/claude-kiro-oauth/v1/messages \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_API_KEY" \
+  -d '{
+    "model": "claude-3-5-sonnet-20241022",
+    "max_tokens": 1000,
+    "messages": [{"role": "user", "content": "Hello!"}]
+  }'
+```
 
-**🔗 Provider Pools**: Monitor active connections, provider health statistics, enable/disable management
+## 配置说明
 
-**📁 Config Files**: Centralized OAuth credential management, supporting search filtering and file operations
+### 基础配置
 
-**📜 Real-time Logs**: Real-time display of system and request logs, with management controls
-
-**🔐 Login Verification**: Default password `admin123`, can be modified via `pwd` file
-
-Access: `http://localhost:3000` → Login → Sidebar navigation → Take effect immediately
-
-#### Multimodal Input Capabilities
-Supports various input types such as images and documents, providing you with a richer interaction experience and more powerful application scenarios.
-
-#### Latest Model Support
-Seamlessly support the following latest large models, just configure the corresponding endpoint in Web UI or [`configs/config.json`](./configs/config.json):
-*   **Claude 4.5 Opus** - Anthropic's strongest model ever, now supported via Kiro, Antigravity
-*   **Gemini 3 Pro** - Google's next-generation architecture preview, now supported via Gemini, Antigravity
-*   **Qwen3 Coder Plus** - Alibaba Tongyi Qianwen's latest code-specific model, now supported via Qwen Code
-*   **Kimi K2 / MiniMax M2** - Synchronized support for top domestic flagship models, now supported via custom OpenAI, Claude
-
----
-
-### 🔐 Authorization Configuration Guide
-
-> **💡 Tip**: For the best experience, it is recommended to manage authorization visually through the **Web UI console**.
-
-#### 🌐 Web UI Quick Authorization (Recommended)
-In the Web UI management interface, you can complete authorization configuration rapidly:
-1. **Generate Authorization**: On the **"Provider Pools"** page or **"Configuration"** page, click the **"Generate Authorization"** button in the upper right corner of the corresponding provider (e.g., Gemini, Qwen).
-2. **Scan/Login**: An authorization dialog will pop up, you can click **"Open in Browser"** for login verification. For Qwen, just complete the web login; for Gemini and Antigravity, complete the Google account authorization.
-3. **Auto-Save**: After successful authorization, the system will automatically obtain credentials and save them to the corresponding directory in `configs/`. You can see the newly generated credentials on the **"Config Files"** page.
-4. **Visual Management**: You can upload or delete credentials at any time in the Web UI, or use the **"Quick Associate"** function to bind existing credential files to providers with one click.
-
-#### Gemini CLI OAuth Configuration
-1. **Obtain OAuth Credentials**: Visit [Google Cloud Console](https://console.cloud.google.com/) to create a project and enable Gemini API
-2. **Project Configuration**: You may need to provide a valid Google Cloud project ID, which can be specified via the startup parameter `--project-id`
-3. **Ensure Project ID**: When configuring in the Web UI, ensure the project ID entered matches the project ID displayed in the Google Cloud Console and Gemini CLI.
-
-#### Antigravity OAuth Configuration
-1. **Personal Account**: Personal accounts require separate authorization, application channels have been closed.
-2. **Pro Member**: Antigravity is temporarily open to Pro members, you need to purchase a Pro membership first.
-3. **Organization Account**: Organization accounts require separate authorization, contact the administrator to obtain authorization.
-
-#### Qwen Code OAuth Configuration
-1. **First Authorization**: After configuring the Qwen service, the system will automatically open the authorization page in the browser
-2. **Recommended Parameters**: Use official default parameters for best results
-   ```json
-   {
-     "temperature": 0,
-     "top_p": 1
-   }
-   ```
-
-#### Kiro API Configuration
-1. **Environment Preparation**: [Download and install Kiro client](https://kiro.dev/pricing/)
-2. **Complete Authorization**: Log in to your account in the client to generate `kiro-auth-token.json` credential file
-3. **Best Practice**: Recommended to use with **Claude Code** for optimal experience
-4. **Important Notice**: Kiro service usage policy has been updated, please visit the official website for the latest usage restrictions and terms
-
-#### Account Pool Management Configuration
-1. **Create Pool Configuration File**: Create a configuration file referencing [provider_pools.json.example](./configs/provider_pools.json.example)
-2. **Configure Pool Parameters**: Set `PROVIDER_POOLS_FILE_PATH` in `configs/config.json` to point to the pool configuration file
-3. **Startup Parameter Configuration**: Use the `--provider-pools-file <path>` parameter to specify the pool configuration file path
-4. **Health Check**: The system will automatically perform periodic health checks and avoid using unhealthy providers
-
-#### Advanced Configuration
-
-##### 1. Model Filtering Configuration
-
-Support excluding unsupported models through `notSupportedModels` configuration, the system will automatically skip these providers.
-
-**Configuration**: Add `notSupportedModels` field for providers in `configs/provider_pools.json`:
+在 `configs/config.json` 中配置基本参数：
 
 ```json
 {
-  "gemini-cli-oauth": [
+  "REQUIRED_API_KEY": "your-api-key",
+  "SERVER_PORT": 3000,
+  "HOST": "127.0.0.1",
+  "MODEL_PROVIDER": "claude-kiro-oauth"
+}
+```
+
+### 提供商池配置
+
+在 `configs/provider_pools.json` 中配置多个提供商实例：
+
+```json
+{
+  "claude-kiro-oauth": [
     {
       "uuid": "provider-1",
-      "notSupportedModels": ["gemini-3.0-pro", "gemini-3.5-flash"],
+      "KIRO_OAUTH_CREDS_FILE_PATH": "configs/kiro/auth-token-1.json",
+      "isHealthy": true,
       "checkHealth": true
     }
   ]
 }
 ```
 
-**How It Works**:
-- When requesting a specific model, the system automatically filters out providers that have configured the model as unsupported
-- Only providers that support the model will be selected to handle the request
+## OAuth认证
 
-**Use Cases**:
-- Some accounts cannot access specific models due to quota or permission restrictions
-- Need to assign different model access permissions to different accounts
+### Claude Kiro OAuth
 
-##### 2. Cross-Type Fallback Configuration
+1. 在管理界面中选择"Claude Kiro OAuth"
+2. 点击"生成授权"按钮
+3. 选择认证方式（Google、GitHub、AWS Builder ID）
+4. 完成OAuth流程，系统会自动保存凭据文件
 
-When all accounts under a Provider Type (e.g., `gemini-cli-oauth`) are exhausted due to 429 quota limits or marked as unhealthy, the system can automatically fallback to another compatible Provider Type (e.g., `gemini-antigravity`) instead of returning an error directly.
+### Gemini OAuth
 
-**Configuration**: Add `providerFallbackChain` configuration in `configs/config.json`:
+1. 在管理界面中选择"Gemini CLI OAuth"
+2. 点击"生成授权"按钮
+3. 使用Google账号完成OAuth认证
+4. 系统会自动保存凭据文件
 
-```json
-{
-  "providerFallbackChain": {
-    "gemini-cli-oauth": ["gemini-antigravity"],
-    "gemini-antigravity": ["gemini-cli-oauth"],
-    "claude-kiro-oauth": ["claude-custom"],
-    "claude-custom": ["claude-kiro-oauth"]
-  }
-}
+## 健康检查
+
+系统会自动监控提供商的健康状态：
+
+- ✅ **健康**: 提供商正常工作
+- ❌ **异常**: 提供商出现错误
+- 🚫 **禁用**: 手动禁用的提供商
+
+## API端点
+
+### 健康检查
+```
+GET /health
 ```
 
-**How It Works**:
-1. Try to select a healthy account from the primary Provider Type pool
-2. If all accounts in that type are unhealthy or return 429:
-   - Look up the configured fallback types
-   - Check if the fallback type supports the requested model (protocol compatibility check)
-   - Select a healthy account from the fallback type's pool
-3. Supports multi-level degradation chains: `gemini-cli-oauth → gemini-antigravity → openai-custom`
-4. Only returns an error if all fallback types are also unavailable
+### 提供商状态
+```
+GET /provider_health?provider=claude-kiro-oauth
+```
 
-**Use Cases**:
-- In batch task scenarios, the free RPD quota of a single Provider Type can be easily exhausted in a short time
-- Through cross-type Fallback, you can fully utilize the independent quotas of multiple Providers, improving overall availability and throughput
+### 管理API
+```
+GET /api/config          # 获取配置
+POST /api/config         # 更新配置
+GET /api/providers       # 获取提供商列表
+GET /api/usage          # 获取用量信息
+```
 
-**Notes**:
-- Fallback only occurs between protocol-compatible types (e.g., between `gemini-*`, between `claude-*`)
-- The system automatically checks if the target Provider Type supports the requested model
+## 开发
 
----
+### 运行测试
 
-### 📁 Authorization File Storage Paths
-
-Default storage locations for authorization credential files of each service:
-
-| Service | Default Path | Description |
-|------|---------|------|
-| **Gemini** | `~/.gemini/oauth_creds.json` | OAuth authentication credentials |
-| **Kiro** | `~/.aws/sso/cache/kiro-auth-token.json` | Kiro authentication token |
-| **Qwen** | `~/.qwen/oauth_creds.json` | Qwen OAuth credentials |
-| **Antigravity** | `~/.antigravity/oauth_creds.json` | Antigravity OAuth credentials (supports Claude 4.5 Opus) |
-
-> **Note**: `~` represents the user home directory (Windows: `C:\Users\username`, Linux/macOS: `/home/username` or `/Users/username`)
->
-> **Custom Path**: Can specify custom storage location via relevant parameters in configuration file or environment variables
-
----
-
-### 🦙 Ollama Protocol Usage Examples
-
-This project supports the Ollama protocol, allowing access to all supported models through a unified interface. The Ollama endpoint provides standard interfaces such as `/api/tags`, `/api/chat`, `/api/generate`, etc.
-
-**Ollama API Call Examples**:
-
-1. **List all available models**:
 ```bash
-curl http://localhost:3000/ollama/api/tags
+npm test
 ```
 
-2. **Chat interface**:
+### 测试覆盖率
+
 ```bash
-curl http://localhost:3000/ollama/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "[Claude] claude-sonnet-4.5",
-    "messages": [
-      {"role": "user", "content": "Hello"}
-    ]
-  }'
+npm run test:coverage
 ```
 
-3. **Specify provider using model prefix**:
-- `[Kiro]` - Access Claude models using Kiro API
-- `[Claude]` - Use official Claude API
-- `[Gemini CLI]` - Access via Gemini CLI OAuth
-- `[OpenAI]` - Use official OpenAI API
-- `[Qwen CLI]` - Access via Qwen OAuth
+## 许可证
 
----
+MIT License
 
-## 📄 Open Source License
+## 贡献
 
-This project follows the [**GNU General Public License v3 (GPLv3)**](https://www.gnu.org/licenses/gpl-3.0) license. For details, please check the `LICENSE` file in the root directory.
+欢迎提交Issue和Pull Request！
 
-## 🙏 Acknowledgements
+## 支持
 
-The development of this project was greatly inspired by the official Google Gemini CLI and referenced part of the code implementation of `gemini-cli.ts` in Cline 3.18.0. Sincere thanks to the Google official team and the Cline development team for their excellent work!
-
-### Contributor List
-
-Thanks to all the developers who contributed to the AIClient-2-API project:
-
-[![Contributors](https://contrib.rocks/image?repo=justlovemaki/AIClient-2-API)](https://github.com/justlovemaki/AIClient-2-API/graphs/contributors)
-
-### Sponsor List
-
-We are grateful for the support from our sponsors:
-
-- [**Cigarliu**](https://github.com/Cigarliu "9.9")
-- [**xianengqi**](https://github.com/xianengqi "9.9")
-- [**3831143avl**](https://github.com/3831143avl "10")
-- [**醉春风**](https://github.com/handsometong "28.8")
-- [**crazy**](https://github.com/404 "88")
-
-### 🌟 Star History
-
-
-[![Star History Chart](https://api.star-history.com/svg?repos=justlovemaki/AIClient-2-API&type=Timeline)](https://www.star-history.com/#justlovemaki/AIClient-2-API&Timeline)
-
----
-
-## ⚠️ Disclaimer
-
-### Usage Risk Warning
-This project (AIClient-2-API) is for learning and research purposes only. Users assume all risks when using this project. The author is not responsible for any direct, indirect, or consequential losses resulting from the use of this project.
-
-### Third-Party Service Responsibility Statement
-This project is an API proxy tool and does not provide any AI model services. All AI model services are provided by their respective third-party providers (such as Google, OpenAI, Anthropic, etc.). Users should comply with the terms of service and policies of each third-party service when accessing them through this project. The author is not responsible for the availability, quality, security, or legality of third-party services.
-
-### Data Privacy Statement
-This project runs locally and does not collect or upload any user data. However, users should protect their API keys and other sensitive information when using this project. It is recommended that users regularly check and update their API keys and avoid using this project in insecure network environments.
-
-### Legal Compliance Reminder
-Users should comply with the laws and regulations of their country/region when using this project. It is strictly prohibited to use this project for any illegal purposes. Any consequences resulting from users' violation of laws and regulations shall be borne by the users themselves.
+如果这个项目对你有帮助，请考虑给个Star ⭐

@@ -86,7 +86,7 @@ function initCopyButtons() {
             } catch (error) {
                 console.error('Failed to copy to clipboard:', error);
                 showToast(t('common.error'), t('common.error'), 'error');
-            }
+         }
         }
     });
 }
@@ -119,17 +119,6 @@ function initCardInteractions() {
 function getAvailableRoutes() {
     return [
         {
-            provider: 'claude-custom',
-            name: 'Claude Custom',
-            paths: {
-                openai: '/claude-custom/v1/chat/completions',
-                claude: '/claude-custom/v1/messages'
-            },
-            description: t('dashboard.routing.official'),
-            badge: t('dashboard.routing.official'),
-            badgeClass: 'official'
-        },
-        {
             provider: 'claude-kiro-oauth',
             name: 'Claude Kiro OAuth',
             paths: {
@@ -139,50 +128,6 @@ function getAvailableRoutes() {
             description: t('dashboard.routing.free'),
             badge: t('dashboard.routing.free'),
             badgeClass: 'oauth'
-        },
-        {
-            provider: 'openai-custom',
-            name: 'OpenAI Custom',
-            paths: {
-                openai: '/openai-custom/v1/chat/completions',
-                claude: '/openai-custom/v1/messages'
-            },
-            description: t('dashboard.routing.official'),
-            badge: t('dashboard.routing.official'),
-            badgeClass: 'official'
-        },
-        {
-            provider: 'gemini-cli-oauth',
-            name: 'Gemini CLI OAuth',
-            paths: {
-                openai: '/gemini-cli-oauth/v1/chat/completions',
-                claude: '/gemini-cli-oauth/v1/messages'
-            },
-            description: t('dashboard.routing.oauth'),
-            badge: t('dashboard.routing.oauth'),
-            badgeClass: 'oauth'
-        },
-        {
-            provider: 'openai-qwen-oauth',
-            name: 'Qwen OAuth',
-            paths: {
-                openai: '/openai-qwen-oauth/v1/chat/completions',
-                claude: '/openai-qwen-oauth/v1/messages'
-            },
-            description: 'Qwen Code Plus',
-            badge: t('dashboard.routing.oauth'),
-            badgeClass: 'oauth'
-        },
-        {
-            provider: 'openaiResponses-custom',
-            name: 'OpenAI Responses',
-            paths: {
-                openai: '/openaiResponses-custom/v1/responses',
-                claude: '/openaiResponses-custom/v1/messages'
-            },
-            description: '结构化对话API',
-            badge: 'Responses',
-            badgeClass: 'responses'
         }
     ];
 }
@@ -192,7 +137,7 @@ function getAvailableRoutes() {
  * @param {string} provider - 提供商标识
  */
 function highlightProviderRoute(provider) {
-    const card = document.querySelector(`[data-provider="${provider}"]`);
+  rd = document.querySelector(`[data-provider="${provider}"]`);
     if (card) {
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         card.style.borderColor = 'var(--success-color)';
@@ -233,7 +178,6 @@ async function copyCurlExample(provider, options = {}) {
     
     // 根据不同提供商和协议生成对应的curl命令
     switch (provider) {
-        case 'claude-custom':
         case 'claude-kiro-oauth':
             if (protocol === 'openai') {
                 curlCommand = `curl http://localhost:3000${path} \\
@@ -247,71 +191,6 @@ async function copyCurlExample(provider, options = {}) {
             } else {
                 curlCommand = `curl http://localhost:3000${path} \\
   -H "Content-Type: application/json" \\
-  -d '{
-    "model": "${model}",
-    "max_tokens": 1000,
-    "messages": [{"role": "user", "content": "${message}"}]
-  }'`;
-            }
-            break;
-            
-        case 'openai-custom':
-        case 'openai-qwen-oauth':
-            if (protocol === 'openai') {
-                curlCommand = `curl http://localhost:3000${path} \\
-  -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
-  -d '{
-    "model": "${model}",
-    "messages": [{"role": "user", "content": "${message}"}],
-    "max_tokens": 1000
-  }'`;
-            } else {
-                curlCommand = `curl http://localhost:3000${path} \\
-  -H "Content-Type: application/json" \\
-  -H "X-API-Key: YOUR_API_KEY" \\
-  -d '{
-    "model": "${model}",
-    "max_tokens": 1000,
-    "messages": [{"role": "user", "content": "${message}"}]
-  }'`;
-            }
-            break;
-            
-        case 'gemini-cli-oauth':
-            if (protocol === 'openai') {
-                curlCommand = `curl http://localhost:3000${path} \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "model": "gemini-2.0-flash-exp",
-    "messages": [{"role": "user", "content": "${message}"}],
-    "max_tokens": 1000
-  }'`;
-            } else {
-                curlCommand = `curl http://localhost:3000${path} \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "model": "gemini-2.0-flash-exp",
-    "max_tokens": 1000,
-    "messages": [{"role": "user", "content": "${message}"}]
-  }'`;
-            }
-            break;
-            
-        case 'openaiResponses-custom':
-            if (protocol === 'openai') {
-                curlCommand = `curl http://localhost:3000${path} \\
-  -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
-  -d '{
-    "model": "${model}",
-    "input": "${message}",
-    "max_output_tokens": 1000
-  }'`;
-            } else {
-                curlCommand = `curl http://localhost:3000${path} \\
-  -H "Content-Type: application/json" \\
-  -H "X-API-Key: YOUR_API_KEY" \\
   -d '{
     "model": "${model}",
     "max_tokens": 1000,

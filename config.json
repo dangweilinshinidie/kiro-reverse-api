@@ -1,0 +1,9 @@
+{
+    "REQUIRED_API_KEY": "lucky123",
+    "SERVER_PORT": 3000,
+    "HOST": "127.0.0.1",
+    "MODEL_PROVIDER": "claude-kiro-oauth",
+    "PROMPT_LOG_MODE": "console",
+    "PROJECT_ID": "kiro-test-project",
+    "KIRO_OAUTH_CREDS_FILE_PATH": null
+}

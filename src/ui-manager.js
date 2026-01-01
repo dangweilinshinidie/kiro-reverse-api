@@ -391,7 +391,17 @@ const upload = multer({
  * @param {http.ServerResponse} res - The HTTP response object
  */
 export async function serveStaticFiles(pathParam, res) {
-    const filePath = path.join(process.cwd(), 'static', pathParam === '/' || pathParam === '/index.html' ? 'index.html' : pathParam.replace('/static/', ''));
+    // 处理根路径和index.html
+    let requestedPath = pathParam;
+    if (pathParam === '/' || pathParam === '/index.html') {
+        requestedPath = 'index.html';
+    } else if (pathParam.startsWith('/static/')) {
+        requestedPath = pathParam.replace('/static/', '');
+    } else if (pathParam.startsWith('/')) {
+        requestedPath = pathParam.substring(1);
+    }
+    
+    const filePath = path.join(process.cwd(), 'static', requestedPath);
 
     if (existsSync(filePath)) {
         const ext = path.extname(filePath);
@@ -401,13 +411,43 @@ export async function serveStaticFiles(pathParam, res) {
             '.js': 'application/javascript',
             '.png': 'image/png',
             '.jpg': 'image/jpeg',
+            '.jpeg': 'image/jpeg',
+            '.gif': 'image/gif',
+            '.webp': 'image/webp',
             '.ico': 'image/x-icon'
         }[ext] || 'text/plain';
 
-        res.writeHead(200, { 'Content-Type': contentType });
+        res.writeHead(200, {
+            'Content-Type': contentType,
+            'Cache-Control': 'public, max-age=3600'
+        });
         res.end(readFileSync(filePath));
         return true;
     }
+    
+    // 如果在static目录下没有找到文件，且是图片文件，尝试直接在项目根目录查找
+    if (pathParam.match(/\.(png|jpg|jpeg|gif|webp|ico)$/i)) {
+        const rootFilePath = path.join(process.cwd(), requestedPath);
+        if (existsSync(rootFilePath)) {
+            const ext = path.extname(rootFilePath);
+            const contentType = {
+                '.png': 'image/png',
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.gif': 'image/gif',
+                '.webp': 'image/webp',
+                '.ico': 'image/x-icon'
+            }[ext] || 'image/png';
+
+            res.writeHead(200, {
+                'Content-Type': contentType,
+                'Cache-Control': 'public, max-age=3600'
+            });
+            res.end(readFileSync(rootFilePath));
+            return true;
+        }
+    }
+    
     return false;
 }
 
@@ -488,6 +528,11 @@ export async function handleUIApiRequests(method, pathParam, req, res, currentCo
             }));
             return true;
         }
+    }
+    
+    // 如果不是API请求，直接返回false让其他处理器处理
+    if (!pathParam.startsWith('/api/')) {
+        return false;
     }
 
     // 文件上传API
